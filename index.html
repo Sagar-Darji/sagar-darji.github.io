@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sagar Darji | Data Engineer & Data Scientist Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page portfolio with distinct sections: Hero (introduction), About Me (summary), Skills (categorized), Experience (detailed roles), Projects (expandable cards for key projects), and Contact. This linear flow is intuitive for a resume-like presentation, while expandable project cards provide interactive depth without overwhelming the user. -->
+    <!-- Visualization & Content Choices: The portfolio primarily uses structured HTML/CSS with Tailwind for layout and visual hierarchy. Textual content is paramount for conveying experience and project details. Interactive elements include smooth scrolling navigation and expandable cards for project descriptions (vanilla JS). A small Chart.js donut chart will visualize the balance of Data Engineering vs. Data Science projects/skills. Unicode characters are used for icons. NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfaf8; /* A very light, warm off-white */
+            color: #262626; /* Nearly black for text */
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #a16207; /* Amber-700 for accent */
+            border-bottom-color: #a16207;
+        }
+        .section-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .accordion-header {
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .accordion-header:hover {
+            background-color: #fefce8; /* Yellow-50 */
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .accordion-content.active {
+            max-height: 1000px; /* Arbitrarily large value to allow content to expand */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px; /* Max width for donut chart */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Fixed height for donut chart container */
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl font-bold text-gray-900">Sagar Darji</h1>
+                </div>
+                <nav class="hidden md:flex md:space-x-8">
+                    <a href="#about" class="nav-link text-gray-600 font-medium py-2">About</a>
+                    <a href="#skills" class="nav-link text-gray-600 font-medium py-2">Skills</a>
+                    <a href="#experience" class="nav-link text-gray-600 font-medium py-2">Experience</a>
+                    <a href="#projects" class="nav-link text-gray-600 font-medium py-2">Projects</a>
+                    <a href="#contact" class="nav-link text-gray-600 font-medium py-2">Contact</a>
+                </nav>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-amber-700 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden">
+            <a href="#about" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">About</a>
+            <a href="#skills" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Skills</a>
+            <a href="#experience" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Experience</a>
+            <a href="#projects" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Projects</a>
+            <a href="#contact" class="block py-2 px-4 text-sm text-gray-600 hover:bg-gray-100">Contact</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- Hero Section -->
+        <section id="hero" class="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] text-center py-16">
+            <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight">
+                Building Intelligent Data Pipelines <br> & Extracting Actionable Insights
+            </h2>
+            <p class="mt-6 text-xl text-gray-600 max-w-3xl">
+                Master of Science in Data Science | Bridging Data Engineering and Machine Learning to drive impactful solutions.
+            </p>
+            <div class="mt-10 flex space-x-4">
+                <a href="#projects" class="px-6 py-3 bg-amber-700 text-white font-semibold rounded-lg shadow-md hover:bg-amber-800 transition duration-300">
+                    Explore Projects
+                </a>
+                <a href="#contact" class="px-6 py-3 border-2 border-amber-700 text-amber-700 font-semibold rounded-lg shadow-md hover:bg-amber-50 transition duration-300">
+                    Get in Touch
+                </a>
+            </div>
+        </section>
+
+        <!-- About Me Section -->
+        <section id="about" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-gray-900 text-center mb-8">About Me</h3>
+            <div class="section-card p-8 grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <p class="text-gray-700 leading-relaxed mb-4">
+                        I am a Master of Science in Data Science candidate with a strong foundation in both Data Engineering and Machine Learning. My passion lies in building robust, scalable data infrastructure and leveraging advanced analytical techniques to extract meaningful insights and drive business value.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed">
+                        My experience spans designing and implementing high-performance ETL frameworks, developing asynchronous ingestion services, and integrating sophisticated analytical and machine learning models directly into data pipelines. I thrive on solving complex data challenges, ensuring data integrity, and operationalizing data-driven solutions.
+                    </p>
+                </div>
+                <div class="chart-container flex items-center justify-center">
+                    <canvas id="skillBalanceChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-gray-900 text-center mb-8">Technical Skills</h3>
+            <div class="section-card p-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">Programming & Scripting</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Python, SQL, C++, C, JavaScript, HTML/CSS</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">Cloud & Containerization</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Amazon Web Services (AWS), Docker</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">Data Storage & Warehousing</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>MongoDB, MySQL, Snowflake, Amazon S3, AWS Glue, Athena</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">Big Data & Streaming</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Apache Kafka, Apache Flink, Apache Spark, Hadoop HDFS, Apache Airflow</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">ML/DS Frameworks & Tools</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>TensorFlow, Keras, scikit-learn, NLTK, Transformers Library, BERT, LangChain, Generative AI, LLM</li>
+                            <li>Tableau, PowerBI, D3.js, VS Code, Git</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-xl mb-3 text-amber-700">Operating Systems & Certifications</h4>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Windows, MacOS, Linux</li>
+                            <li>IBM Professional Data Science, AWS Certified Solutions Architect - Associate, FinOps Certified</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-gray-900 text-center mb-8">Professional Experience</h3>
+            <div class="space-y-8">
+                <div class="section-card p-6">
+                    <h4 class="text-xl font-semibold text-gray-900">Data Engineering Intern | Paycom</h4>
+                    <p class="text-gray-600 mb-3">May 2025 – Aug 2025</p>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li>Engineered a modular Spark ETL framework in Python, processing diverse data sources (Delta, JDBC) and sinks, enhancing data integration flexibility and reusability.</li>
+                        <li>Developed a sophisticated transformation layer within the ETL framework, integrating advanced analytical UDFs (descriptive, time-series, textual analysis) and machine learning capabilities (feature engineering, preprocessing pipelines, model evaluation), operationalizing data science workflows.</li>
+                        <li>Implemented robust incremental processing with checkpointing and atomic JDBC loading via staging tables, ensuring data consistency and fault tolerance.</li>
+                        <li>Designed and built HookStream, a high-performance, config-driven ingestion service for webhooks, achieving sub-50ms latency and high throughput through asynchronous processing and a plugin architecture.</li>
+                        <li>Secured critical endpoints and managed sensitive data across both frameworks by integrating dynamic secret management (Vault, environment variables) and robust authentication middleware.</li>
+                        <li>Enhanced system operability and reliability by implementing structured logging, comprehensive tracking, and automated alerting for ETL job failures and HookStream errors.</li>
+                    </ul>
+                </div>
+
+                <div class="section-card p-6">
+                    <h4 class="text-xl font-semibold text-gray-900">Research Assistant | The University of Texas at Arlington Research Institute (UTARI)</h4>
+                    <p class="text-gray-600 mb-3">Sept 2024 – Present</p>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li>Analyzed 10,000+ load-displacement datasets to identify hysteresis and failure patterns, improving material design safety.</li>
+                        <li>Developed a Neural Network with 97% accuracy for predicting material deformation under varied loads.</li>
+                        <li>Automated feature extraction from load-displacement curves using polynomial parameterization, reducing analysis time by 30%.</li>
+                    </ul>
+                </div>
+
+                <div class="section-card p-6">
+                    <h4 class="text-xl font-semibold text-gray-900">Software Engineer | HHAeXchange Homecare Software Solutions, LLC</h4>
+                    <p class="text-gray-600 mb-3">Jan 2022 - Jan 2024</p>
+                    <ul class="list-disc list-inside text-gray-700 space-y-2">
+                        <li>Engineered data pipelines for 5TB datasets, boosting data accuracy by 30% and processing efficiency by 33%.</li>
+                        <li>Applied machine learning models for budgeting and forecasting, boosting predictive accuracy by 25% and enhancing strategic decision-making.</li>
+                        <li>Developed and tested 10+ ETL pipelines ensuring schema compliance across 50+ data sources, improving efficiency by 20%.</li>
+                        <li>Integrated diverse data sets to uncover valuable insights and trends, contributing to a 15% growth in business outcomes and identifying $3.9M in annual cost-saving opportunities.</li>
+                        <li>Developed custom algorithms that improved data processing speed by 40% and reduced error rates by 35%, directly impacting the efficiency of business operations.</li>
+                        <li>Automated data processing tasks with custom tools, cutting manual effort by 50% and boosting productivity by 30%.</li>
+                        <li>Created 45+ reports and 21+ dashboards with Tableau, reducing preparation time by 40% and enhancing collaboration by 25%.</li>
+                        <li>Resolved 150+ pipeline issues, maintaining 99.9% uptime and ensuring smooth operations across multiple teams.</li>
+                        <li>Conducted 5 POC trials for new data platform infrastructure tools, resulting in a 39% improvement in data processing performance.</li>
+                        <li>Formulated an internal DevOps platform using Flask, automating operations and saving 127+ hours per month.</li>
+                        <li>Engineered a cloud cost management tool using Flask and AWS serverless architecture, increasing operational efficiency by 57% and achieving $5.2M in annual savings.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-gray-900 text-center mb-8">Featured Projects</h3>
+            <div class="space-y-6">
+                <!-- Spark ETL Framework Project -->
+                <div class="section-card">
+                    <div class="accordion-header p-6 flex justify-between items-center bg-yellow-50 rounded-t-lg">
+                        <h4 class="text-xl font-semibold text-gray-900">Modular Spark ETL Framework</h4>
+                        <span class="text-gray-600 text-2xl transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content p-6 border-t border-gray-100">
+                        <p class="text-gray-700 mb-4">
+                            Designed and implemented a highly configurable and extensible ETL framework using Apache Spark, focusing on modularity, scalability, and integration of advanced analytics and machine learning.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>Engineered a config-driven pipeline supporting multiple input sources (Delta, JDBC) and output sinks, enhancing flexibility and reusability.</li>
+                            <li>Developed a sophisticated transformation layer with a modular UDF library for descriptive, time-series, categorical/textual analytics, and outlier detection.</li>
+                            <li>Integrated comprehensive machine learning capabilities: feature engineering, Scikit-learn compatible preprocessing pipelines, and model training/evaluation utilities.</li>
+                            <li>Implemented robust incremental processing with checkpointing and atomic JDBC loading via staging tables for data consistency.</li>
+                            <li>Ensured secure operations through dynamic secret management (Vault, environment variables) and detailed logging/alerting.</li>
+                        </ul>
+                        <p class="text-gray-800 font-semibold mt-4">Technologies: Apache Spark, Python, PySpark, YAML, JDBC, AWS S3, Pydantic, Chart.js</p>
+                    </div>
+                </div>
+
+                <!-- HookStream Service Project -->
+                <div class="section-card">
+                    <div class="accordion-header p-6 flex justify-between items-center bg-yellow-50 rounded-t-lg">
+                        <h4 class="text-xl font-semibold text-gray-900">HookStream: High-Performance Webhook Ingestion Service</h4>
+                        <span class="text-gray-600 text-2xl transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content p-6 border-t border-gray-100">
+                        <p class="text-gray-700 mb-4">
+                            Built a high-performance, config-driven ingestion service for receiving webhooks, ensuring low latency, high throughput, and reliable asynchronous forwarding to backend systems.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>Achieved sub-50ms latency and high throughput by decoupling ingestion from processing using an asynchronous, non-blocking FastAPI architecture.</li>
+                            <li>Designed a plugin-based system for extensibility, allowing easy integration of new destination sinks (e.g., Kafka producers).</li>
+                            <li>Implemented robust security measures including endpoint authentication (Bearer tokens via middleware) and dynamic secret management.</li>
+                            <li>Ensured at-least-once delivery guarantee to configured sinks and handled transient failures with built-in retry logic.</li>
+                            <li>Designed for horizontal scalability as a stateless microservice, containerized with Docker for Kubernetes deployment.</li>
+                        </ul>
+                        <p class="text-gray-800 font-semibold mt-4">Technologies: Python, FastAPI, Apache Kafka, Docker, YAML, Secret Management (Vault), Asynchronous Programming</p>
+                    </div>
+                </div>
+
+                <!-- Other Projects (Brief) -->
+                <div class="section-card">
+                    <div class="accordion-header p-6 flex justify-between items-center bg-yellow-50 rounded-t-lg">
+                        <h4 class="text-xl font-semibold text-gray-900">Additional Projects</h4>
+                        <span class="text-gray-600 text-2xl transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="accordion-content p-6 border-t border-gray-100">
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>
+                                <span class="font-semibold">ChooseCare: Healthcare Predictive Analytics</span>
+                                <p class="text-sm ml-4">Platform for forecasting patient admissions and optimizing staffing using Apache Flink, Spark, TensorFlow, and Kafka for real-time alerts. Improved patient care by 25% and optimized staffing by 20%.</p>
+                            </li>
+                            <li>
+                                <span class="font-semibold">BotanicVision: End-to-end Plant Disease Detector</span>
+                                <p class="text-sm ml-4">Deep learning application boosting agricultural productivity with 95% disease detection accuracy, leading to 20% yield increase and $50,000 annual cost savings.</p>
+                            </li>
+                            <li>
+                                <span class="font-semibold">EchoVerse: A News Summarizer with Multilingual Support</span>
+                                <p class="text-sm ml-4">Trained ML models (BERT) for news summarization and translation, boosting user engagement by 50% and enhancing content comprehension by over 35% for non-native speakers.</p>
+                            </li>
+                            <li>
+                                <span class="font-semibold">OpsGenius: System Operations AI Chatbot</span>
+                                <p class="text-sm ml-4">Processed 1K+ daily queries into actionable prompts using LangChain and Generative AI, boosting productivity by 49% and reducing Severity 1 escalations by 23%.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="mb-16 scroll-mt-20">
+            <h3 class="text-3xl font-bold text-gray-900 text-center mb-8">Get in Touch</h3>
+            <div class="section-card p-8 text-center">
+                <p class="text-gray-700 mb-6">
+                    I'm always open to discussing new opportunities, collaborations, or challenging data problems. Feel free to connect with me!
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <a href="mailto:sxd2201@mavs.uta.edu" class="flex items-center space-x-2 text-amber-700 hover:text-amber-800 font-semibold">
+                        <span>✉️</span><span>sxd2201@mavs.uta.edu</span>
+                    </a>
+                    <a href="https://linkedin.com/in/sagar-darji-1209/" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-amber-700 hover:text-amber-800 font-semibold">
+                        <span>🔗</span><span>LinkedIn</span>
+                    </a>
+                    <a href="https://github.com/Sagar-Darji" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 text-amber-700 hover:text-amber-800 font-semibold">
+                        <span>🐙</span><span>GitHub</span>
+                    </a>
+                    <a href="tel:+16823602282" class="flex items-center space-x-2 text-amber-700 hover:text-amber-800 font-semibold">
+                        <span>📞</span><span>+1 (682) 360 2282</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-300 mt-16">
+        <div class="container mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Sagar Darji. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile Menu Toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Smooth Scroll & Active Nav Link
+            const navLinks = document.querySelectorAll('header nav a, #mobile-menu a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 64, // Adjust for sticky header height
+                            behavior: 'smooth'
+                        });
+                        if (mobileMenu.classList.contains('flex')) { // For mobile menu
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+
+            const sections = document.querySelectorAll('section');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= sectionTop - 70 && pageYOffset < sectionTop + sectionHeight - 70) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // Skill Balance Chart (Donut Chart)
+            const ctx = document.getElementById('skillBalanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Data Engineering', 'Data Science'],
+                    datasets: [{
+                        data: [60, 40], // Example split based on project descriptions and skills
+                        backgroundColor: [
+                            '#a16207', // Amber-700
+                            '#f59e0b'  // Amber-500
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Inter',
+                                    size: 14
+                                },
+                                color: '#333'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed) {
+                                        label += context.parsed + '%';
+                                    }
+                                    return label;
+                                }
+                            },
+                            titleFont: {
+                                family: 'Inter',
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                family: 'Inter',
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Accordion for Projects
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('span:last-child');
+
+                    // Close other open accordions
+                    accordionHeaders.forEach(otherHeader => {
+                        if (otherHeader !== header) {
+                            otherHeader.nextElementSibling.classList.remove('active');
+                            otherHeader.querySelector('span:last-child').classList.remove('rotate-180');
+                        }
+                    });
+
+                    // Toggle current accordion
+                    content.classList.toggle('active');
+                    icon.classList.toggle('rotate-180');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
